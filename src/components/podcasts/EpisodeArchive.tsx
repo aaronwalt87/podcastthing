@@ -19,8 +19,8 @@ interface EpisodeArchiveProps {
 const PAGE_SIZE = 40
 
 const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'newest', label: 'Newest' },
-  { key: 'oldest', label: 'Oldest' },
+  { key: 'newest', label: 'Recently added' },
+  { key: 'oldest', label: 'First added' },
   { key: 'title', label: 'A–Z' },
 ]
 
@@ -60,7 +60,6 @@ export default function EpisodeArchive({ episodes, categories, shows }: EpisodeA
     setQuery('')
     setCategory('All')
     setShow('All')
-    setSort('newest')
   }
 
   const filtersActive = query !== '' || category !== 'All' || show !== 'All'

@@ -129,7 +129,8 @@ export default function PlayerBar() {
 
   if (!currentEpisode) return null
 
-  const hasQueue = queue.length > 1
+  const position = queue.findIndex(item => item.id === currentEpisode.id)
+  const hasQueue = position >= 0 && queue.length > 1
 
   return (
     <>
@@ -240,6 +241,7 @@ export default function PlayerBar() {
               <button
                 type="button"
                 onClick={next}
+                disabled={position === queue.length - 1}
                 className="btn btn-ghost btn-icon"
                 aria-label="Next episode"
               >
@@ -292,7 +294,7 @@ export default function PlayerBar() {
           <div
             id="player-options"
             hidden={!optionsOpen}
-            className={`panel absolute bottom-[calc(100%+10px)] right-0 items-center gap-1 p-1.5 ${
+            className={`panel absolute bottom-[calc(100%+10px)] right-0 w-[min(260px,75vw)] flex-wrap items-center gap-1 p-3 ${
               optionsOpen ? 'flex' : ''
             }`}
             style={{ boxShadow: 'var(--shadow-panel)' }}
@@ -315,12 +317,12 @@ export default function PlayerBar() {
               onClick={() => setShortcutsEnabled(!shortcutsEnabled)}
               className="btn btn-ghost btn-sm num"
               aria-pressed={shortcutsEnabled}
-              aria-label="K — single-key playback shortcuts"
+              aria-label={shortcutsEnabled ? 'Keys on — keyboard shortcuts' : 'Keys off — keyboard shortcuts'}
               aria-describedby="shortcut-help"
             >
-              {shortcutsEnabled ? 'K\u2713' : 'K'}
+              {shortcutsEnabled ? 'Keys on' : 'Keys off'}
             </button>
-            <span id="shortcut-help" className="sr-only">
+            <span id="shortcut-help" className="text-xs leading-relaxed text-paper-2">
               When on: space or K plays and pauses, J and the left arrow skip back fifteen
               seconds, L and the right arrow skip forward thirty, M mutes.
             </span>

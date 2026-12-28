@@ -13,7 +13,7 @@ interface PlayButtonProps {
 }
 
 const SIZES = {
-  sm: { box: 32, icon: 12 },
+  sm: { box: 44, icon: 12 },
   md: { box: 44, icon: 15 },
   lg: { box: 56, icon: 19 },
 }

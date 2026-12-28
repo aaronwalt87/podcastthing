@@ -1,7 +1,7 @@
 export type MarketState = 'REGULAR' | 'PRE' | 'POST' | 'CLOSED'
 
 /** Where a quote came from — surfaced in the UI so numbers are never anonymous. */
-export type QuoteSource = 'finnhub' | 'stooq'
+export type QuoteSource = 'finnhub' | 'stooq' | 'finazon'
 
 export interface DailyClose {
   /** Provider trading date, YYYY-MM-DD. Never inferred from array position. */

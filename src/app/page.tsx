@@ -1,9 +1,10 @@
+import { publicFeedEnabled } from '@/lib/finazon'
 import Link from 'next/link'
 import { getAllEpisodes } from '@/lib/episodes'
 import { getCachedNews } from '@/lib/news'
 import { getMarketSnapshot } from '@/lib/stocks'
 import Hero from '@/components/home/Hero'
-import SignalPlate from '@/components/home/SignalPlate'
+import MarketRefresh from '@/components/markets/MarketRefresh'
 import MarketStrip from '@/components/markets/MarketStrip'
 import QuoteCard from '@/components/markets/QuoteCard'
 import NewsDigest from '@/components/news/NewsDigest'
@@ -29,7 +30,6 @@ export default async function HomePage() {
 
   // One timestamp for the whole render so relative ages don't drift on hydration.
   const now = Date.now()
-  const sourceCount = new Set(news.map((item) => item.source)).size
 
   const [featured, ...rest] = episodes
   const indexed = rest.slice(0, 4)
@@ -44,14 +44,14 @@ export default async function HomePage() {
     .slice(0, 4 - Math.min(indices.length, 2))
 
   const spotlight = [...indices.slice(0, 2), ...movers]
-  const ridge = snapshot.quotes.find((q) => q.symbol === 'SPY') ?? snapshot.quotes[0] ?? null
 
   return (
     <>
+      {publicFeedEnabled() && <MarketRefresh />}
       <Hero
-        latestEpisode={featured ?? null}
-        headlineCount={news.length}
-        sourceCount={sourceCount}
+        episodes={homeQueue}
+        news={news.slice(0, 8)}
+        now={now}
         snapshot={snapshot}
       />
 
@@ -61,8 +61,8 @@ export default async function HomePage() {
       <section id="signal" className={`shell ${styles.chapter}`}>
         <Reveal>
           <SectionHeader
-            index="01"
-            eyebrow="01 / News + markets"
+            index="01 + 02"
+            eyebrow="News + markets"
             title="The daily input."
             description="Technology and infrastructure headlines, gathered in one feed."
             action={{ label: 'All headlines', href: '/news' }}
@@ -80,7 +80,7 @@ export default async function HomePage() {
                 <>
                   <div className="grid flex-1 grid-cols-1 gap-5 sm:grid-cols-2 sm:grid-rows-2">
                     {spotlight.map((quote, i) => (
-                      <QuoteCard key={quote.symbol} quote={quote} emphasis={i < 2} />
+                      <QuoteCard key={quote.symbol} quote={quote} showSource now={now} emphasis={i < 2} />
                     ))}
                   </div>
                   <Link
@@ -116,33 +116,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <ScrollScene>
-      <section className={`inverse-band ${styles.interlude}`} aria-labelledby="working-title">
-        <div className="shell">
-          <p className="eyebrow">Pick a starting point</p>
-          <div className={styles.interludeGrid}>
-            <div data-scroll-layer="back"><h2 id="working-title" className={styles.interludeTitle}>Three channels.<br /><span>Your frequency.</span></h2></div>
-            <div data-scroll-layer="front">
-              <div className={styles.principles}>
-                {[{ label: 'News', href: '/news' }, { label: 'Markets', href: '/markets' }, { label: 'Podcasts', href: '/podcasts' }].map(({ label, href }, index) => (
-                  <Link href={href} className={styles.principle} key={label}><span>0{index + 1}</span><strong>{label}</strong><span aria-hidden="true">↗</span></Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-        <SignalPlate quote={ridge} height={140} />
-      </section>
-      </ScrollScene>
-
       {/* --------------------------------------------------------- archive -- */}
       <ScrollScene>
       <div className={styles.listening}>
       <section id="archive" className={`shell ${styles.chapter}`}>
         <Reveal>
           <SectionHeader
-            index="02"
-            eyebrow="02 / Podcasts"
+            index="03"
+            eyebrow="Podcasts"
             title="Good listening."
             description="A hand-picked listening list. Pick an episode and carry on where you left off."
             action={{ label: 'Full archive', href: '/podcasts' }}

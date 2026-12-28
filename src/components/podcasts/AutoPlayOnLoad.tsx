@@ -28,5 +28,8 @@ export default function AutoPlayOnLoad({ episodes, playId }: AutoPlayOnLoadProps
     play(episode, episodes)
   }, [episodes, play, playId])
 
+  if (playId && !episodes.some(item => item.id === playId && item.audioUrl.trim())) {
+    return <p role="status" className="panel-flat mb-5 p-4">This episode is unavailable. Browse the archive below for another recording.</p>
+  }
   return null
 }

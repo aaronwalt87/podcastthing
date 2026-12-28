@@ -6,7 +6,7 @@ import Spotlight from '@/components/ui/Spotlight'
 import PlayButton from './PlayButton'
 import EpisodeArtwork from './EpisodeArtwork'
 import TranscriptLink from './TranscriptLink'
-import { longDate } from '@/lib/format'
+import { duration, longDate } from '@/lib/format'
 import type { Episode } from '@/types/episode'
 import styles from './Podcast.module.css'
 
@@ -53,6 +53,27 @@ function ResumeBar({ episode, isCurrent }: { episode: Episode; isCurrent: boolea
   return progressFor(episode.id) > 0 ? <Bar ratio={1} live={false} /> : null
 }
 
+function Transport({ episode, queue, active }: { episode: Episode; queue?: Episode[]; active: boolean }) {
+  const { isPlaying, isLoading, skip, pause, play, progressFor, seekTo } = usePlayer()
+  const { currentTime, duration: total } = usePlayerClock()
+  const playing = active && isPlaying
+  const elapsed = active ? currentTime : progressFor(episode.id)
+  return <div className={styles.transport}>
+    <div className={styles.counter}>
+      <span>{duration(elapsed)}</span>
+      <input type="range" aria-label="Seek in featured episode" disabled={!active || !total}
+        min={0} max={active && total ? total : 1} value={active && total ? Math.min(currentTime, total) : 0}
+        onChange={event => seekTo(Number(event.target.value))} />
+      <span>{active && total ? duration(total) : '–:––'}</span>
+    </div>
+    <button disabled={!active || !total} onClick={() => skip(-15)} aria-label="Back 15 seconds">−15</button>
+    <button disabled={active && isLoading} onClick={() => playing ? pause() : play(episode, queue)}>
+      {active && isLoading ? 'Loading…' : playing ? 'Pause' : elapsed > 0 ? 'Resume' : 'Play'}
+    </button>
+    <button disabled={!active || !total} onClick={() => skip(30)} aria-label="Forward 30 seconds">+30</button>
+  </div>
+}
+
 function EpisodeCard({ episode, queue, featured = false, indexLabel }: EpisodeCardProps) {
   const { currentEpisode, isPlaying } = usePlayer()
   const isCurrent = currentEpisode?.id === episode.id
@@ -61,14 +82,14 @@ function EpisodeCard({ episode, queue, featured = false, indexLabel }: EpisodeCa
     <Spotlight className="h-full">
       <article
         className={`${styles.card} panel group relative flex h-full overflow-hidden transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 ${
-          featured ? 'flex-col md:grid md:grid-cols-2 md:items-stretch' : 'flex-col'
+          featured ? 'flex-col md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-stretch' : 'flex-col'
         }`}
         style={isCurrent ? { borderColor: 'var(--ember)' } : undefined}
         aria-current={isCurrent ? 'true' : undefined}
       >
         <div
           className={`${styles.artworkWell} relative overflow-hidden bg-ink-800 ${
-            featured ? `${styles.featuredWell} aspect-[16/9] md:aspect-auto` : 'aspect-[16/10]'
+            featured ? `${styles.featuredWell} aspect-square md:aspect-auto` : 'aspect-[16/10]'
           }`}
         >
           <EpisodeArtwork
@@ -86,11 +107,11 @@ function EpisodeCard({ episode, queue, featured = false, indexLabel }: EpisodeCa
             }}
           />}
 
-          <div className="absolute bottom-3 left-3 flex items-center gap-3">
+          {!featured && <div className="absolute bottom-3 left-3 flex items-center gap-3">
             <PlayButton
               episode={episode}
               queue={queue}
-              size={featured ? 'lg' : 'md'}
+              size="md"
             />
             {isCurrent && (
               // Opaque backdrop: chips sit over arbitrary remote artwork, where
@@ -99,7 +120,7 @@ function EpisodeCard({ episode, queue, featured = false, indexLabel }: EpisodeCa
                 {isPlaying ? 'Playing' : 'Paused'}
               </span>
             )}
-          </div>
+          </div>}
 
           {/* Featured cards carry the category in their meta row instead. */}
           {episode.category && !featured && (
@@ -158,6 +179,8 @@ function EpisodeCard({ episode, queue, featured = false, indexLabel }: EpisodeCa
               {episode.description}
             </p>
           )}
+
+          {featured && episode.audioUrl.trim() && <Transport episode={episode} queue={queue} active={isCurrent} />}
 
           {/* 1.2.1 is a per-item criterion: one disclosed episode does not
               carry the rest. Rendered on every card, featured or not — and the

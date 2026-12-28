@@ -61,7 +61,7 @@ export default function MarketStrip({ snapshot }: MarketStripProps) {
         </div>
 
         <div
-          className="marquee-viewport relative flex-1 overflow-hidden py-2.5"
+          className="marquee-viewport motion-reduce:overflow-x-auto relative flex-1 overflow-hidden py-2.5"
           data-paused={paused ? 'true' : 'false'}
         >
           <div
@@ -85,12 +85,12 @@ export default function MarketStrip({ snapshot }: MarketStripProps) {
           {/* Edge fades so ticks dissolve rather than clip */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-16"
+            className="motion-reduce:hidden pointer-events-none absolute inset-y-0 left-0 w-16"
             style={{ background: 'linear-gradient(90deg, var(--ink-950), transparent)' }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-16"
+            className="motion-reduce:hidden pointer-events-none absolute inset-y-0 right-0 w-16"
             style={{ background: 'linear-gradient(270deg, var(--ink-950), transparent)' }}
           />
         </div>
@@ -102,7 +102,7 @@ export default function MarketStrip({ snapshot }: MarketStripProps) {
           // Fixed label: aria-pressed already carries the state, and flipping
           // both makes a screen reader announce it twice, contradictorily.
           aria-label="Pause the market tape"
-          className="flex shrink-0 items-center border-l border-hair px-3.5 text-paper-3 transition-colors hover:text-paper"
+          className="motion-reduce:hidden flex shrink-0 items-center border-l border-hair px-3.5 text-paper-3 transition-colors hover:text-paper"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             {paused ? (
@@ -115,7 +115,7 @@ export default function MarketStrip({ snapshot }: MarketStripProps) {
 
         <Link
           href="/markets"
-          className="hidden shrink-0 items-center border-l border-hair px-4 text-xs text-paper-2 transition-colors hover:text-paper sm:flex"
+          className="flex shrink-0 items-center border-l border-hair px-4 text-xs text-paper-2 transition-colors hover:text-paper sm:flex"
         >
           Markets <span aria-hidden="true" className="ml-1.5">→</span>
         </Link>

@@ -1,4 +1,5 @@
 import 'server-only'
+import { withPublicQuotes } from './finazon'
 import { waitUntil } from '@vercel/functions'
 import { acquireLock, getRedis } from './redis'
 import { sampleMarket, sampleDataEnabled } from './sample-data'
@@ -282,7 +283,7 @@ export async function getMarketSnapshot(): Promise<MarketSnapshot> {
     if (!current && await acquireLock('lock:stocks:refresh', 180)) {
       waitUntil(refreshStocks().catch(() => console.error('[stocks] warm refresh failed')))
     }
-    return { ...(fallback ?? EMPTY_SNAPSHOT), marketState: marketStateAt() }
+    return await withPublicQuotes({ ...(fallback ?? EMPTY_SNAPSHOT), marketState: marketStateAt() }, TRACKED)
   } catch {
     console.error('[stocks] cache read failed')
     return { ...EMPTY_SNAPSHOT, marketState: marketStateAt() }

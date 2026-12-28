@@ -1,3 +1,5 @@
+import { publicFeedEnabled } from '@/lib/finazon'
+import MarketRefresh from '@/components/markets/MarketRefresh'
 import type { Metadata } from 'next'
 import { getMarketSnapshot } from '@/lib/stocks'
 import TechObservatory from '@/components/markets/TechObservatory'
@@ -11,6 +13,7 @@ export const metadata: Metadata = { title: 'Markets', description: 'A technology
 export default async function MarketsPage() {
   const snapshot = await getMarketSnapshot()
   return <div className="shell py-10 md:py-14">
+    {publicFeedEnabled() && <MarketRefresh />}
     <header className="flex flex-wrap items-end justify-between gap-5 border-b border-hair pb-7">
       <div><p className="eyebrow">AW–01 / Channel 02</p><h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Tech observatory</h1><p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-paper-2">Follow the companies shaping technology. Inspect a move, compare the paths, and see the numbers behind it.</p></div>
       <p className="max-w-[30ch] text-xs leading-relaxed text-paper-3">Cached quotes · USD<br />Last refresh: {quoteTime(snapshot.updatedAt)}<br />Individual quote dates may differ.</p>

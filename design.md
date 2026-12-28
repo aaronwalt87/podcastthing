@@ -22,26 +22,20 @@ compatibility aliases for neutral charcoal and gray; no green theme remains.
 - Literal palette values are allowed in global tokens and generated metadata
   images. Components use tokens.
 
-## Hero console
+## Hero console · Revision 02
 
-`Console.tsx` is a real three-channel control surface. News shows feed/source
-counts, Markets shows a real quote and its daily history, Podcasts shows the
-latest/current episode. Channel buttons have persistent `aria-pressed` state.
-Search opens the existing palette, the orange action follows the selected channel: Read news, Open markets, or
-Play/Pause episode. Podcast volume and mute use a labeled native slider and
-button beneath the channel controls; a secondary link opens the archive.
-The selected channel uses a pressed light key as well as its status indicator. No audio starts automatically.
-An empty archive disables playback; empty data is described truthfully.
-The news bars are decorative channel artwork, not fabricated live telemetry.
+The instrument is the hero. A short entry animation seats the display and keys
+without pinning scroll. Reduced motion renders the assembled device immediately.
+The desktop layout places the screen beside the pads. Phones stack the two.
+A native range under the tuning dial and separate previous/next buttons step
+through stories, quotes and episodes. Channel selection persists locally when
+storage permits. No channel starts audio automatically.
 
-Native scrolling drives `--scene-progress` through the bounded ScrollScene
-controller. The chassis rotates into place with its printed nameplate and speaker grille
-fixed to its surface. Only the display and key bank settle at different depths. Raised channel keys settle in sequence.
-No wheel/touch interception or per-frame React state. The hero pins for 145svh
-on desktop (>=1000px wide, >=900px high). Phones, tablets and short screens
-use normal flow with the same assembly motion as the console enters view. Reduced motion removes pinning
-and all assembly transforms and leaves every control accessible.
-Without JavaScript the site remains readable and navigation still works.
+The display uses publisher links, provider times and saved playback positions.
+The market trace represents historical daily closes. The episode transport and
+the fixed player share one audio element, with unavailable recordings excluded
+from the queue. The orange key follows the selected channel. The archive remains
+available both from the console and the main navigation.
 
 ## Rest of the site
 

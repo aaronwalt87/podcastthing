@@ -1,7 +1,7 @@
 import Sparkline from './Sparkline'
 import Delta from './Delta'
 import Spotlight from '@/components/ui/Spotlight'
-import { num, timeAgo } from '@/lib/format'
+import { num, quoteTime, timeAgo } from '@/lib/format'
 import type { StockQuote } from '@/types/stocks'
 
 interface QuoteCardProps {
@@ -15,6 +15,7 @@ interface QuoteCardProps {
 }
 
 const SOURCE_LABEL: Record<StockQuote['source'], string> = {
+  finazon: 'Finazon · IEX',
   finnhub: 'Finnhub quote',
   stooq: 'End-of-day close',
 }
@@ -65,7 +66,7 @@ export default function QuoteCard({
         {showSource && (
           <p className="eyebrow border-t border-hair pt-3">
             {SOURCE_LABEL[quote.source]}
-            {now !== undefined && quote.updatedAt > 0 && ` · ${timeAgo(quote.updatedAt, now)} ago`}
+            {now !== undefined && quote.updatedAt > 0 && ` · ${quote.source === 'stooq' ? quoteTime(quote.updatedAt, true) : timeAgo(quote.updatedAt, now) + ' ago'}`}
           </p>
         )}
       </div>

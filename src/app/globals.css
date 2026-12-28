@@ -723,3 +723,7 @@ input[type='range']::-moz-range-thumb {
     --paper-3: #cbd2be;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee > [aria-hidden="true"] { display: none; }
+}

@@ -35,7 +35,7 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/stocks.ts', 'utf8
   exports: server, URL, AbortController, setTimeout, clearTimeout,
   process: { env: { FINNHUB_TOKEN: 'test-token', STOOQ_API_KEY: 'test-key' } },
   console: { warn: message => warnings.push(message), error: message => warnings.push(message) },
-  require: name => name === 'server-only' ? {} : name === './market-history' ? exports : name === './redis' ? {getRedis: () => redis, acquireLock: async () => false} : name === './sample-data' ? {sampleDataEnabled: () => false} : {waitUntil: () => {}},
+  require: name => name === './finazon' ? {withPublicQuotes: async base => base} : name === 'server-only' ? {} : name === './market-history' ? exports : name === './redis' ? {getRedis: () => redis, acquireLock: async () => false} : name === './sample-data' ? {sampleDataEnabled: () => false} : {waitUntil: () => {}},
   fetch: async url => {
     const parsed = new URL(url)
     if (upstreamDown) return {ok:false,status:503}
