@@ -142,11 +142,30 @@ There is no test runner configured; lint and a production build are the gate.
 
 ### Tech observatory
 
-The Markets route links sector tiles, a company inspector, and up to three stocks
-against QQQ. Comparisons use the intersection of provider trading dates and
-rebase closing prices to 0%; 1M/3M mean the last 30/90 calendar days ending at
-the latest common close. The actual available range is always displayed.
-These are price changes, not total returns or intraday charts.
+The Markets route shows watchlist breadth and equal-weight sector means for
+tracked stocks, excluding the SPY and QQQ benchmarks. The activity counter
+compares prices with the prior refresh only when provider timestamps advance.
+It does not measure trade volume.
+
+Compare up to five companies with SPY, QQQ or no benchmark. 1D uses the last
+two shared closes. The other windows span 7, 30, 90, 365 or 1826 calendar days
+ending on the last common date. All uses the entire available overlap. The
+scheduled history fetch requests 1900 days and keeps at most 1300 daily closes.
+Older caches expand after the next successful refresh. Provider availability
+can shorten any window. The date caption reports the actual overlap.
+Changes are price returns without dividends.
+
+Optional server environment variable `MARKET_REFERENCE_JSON` supplies dated
+market caps in USD and future confirmed UTC earnings times. Supply only data
+cleared for public display. Example schema using a fictional symbol:
+
+```json
+{"DEMO":{"cap":1000000000,"asOf":"2026-12-01","earnings":"2027-02-02T21:00:00Z"}}
+```
+
+Refresh this manually when values change. Without a complete set of caps for
+the visible stocks, row tiles share equal widths. Without future events the
+countdown stays hidden. No additional subscription or automated source is enabled.
 
 Finnhub quotes and Stooq daily closes have independent timestamps. Configure
 `FINNHUB_TOKEN` for quotes; `STOOQ_API_KEY` optionally supplies a server-only
