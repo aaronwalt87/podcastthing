@@ -64,8 +64,10 @@ archive continues to disclose transcript availability and links to the source.
 
 ## Markets / Operate
 
-The tech observatory keeps the AW–01 console language: compact printed header,
-equal sector tiles, a gray company inspector, and one black comparison display.
+The market observatory pairs an analog breadth gauge with clickable sector
+meters. Tiles use equal widths by default. Dated caps can weight the extra space
+within each row. The company inspector follows sector selection. A rotary range
+control mirrors the seven time buttons on the comparison display.
 Orange identifies selection; signed changes carry gain/loss semantics. The
 comparison uses distinct line patterns as well as colors, a keyboard/touch date
 slider, explicit provider dates and honest missing-history states. The full

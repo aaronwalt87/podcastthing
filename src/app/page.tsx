@@ -22,7 +22,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 export default async function HomePage() {
-  const [episodes, news, snapshot] = await Promise.all([
+  const [episodes, news, market] = await Promise.all([
     getAllEpisodes(),
     getCachedNews(),
     getMarketSnapshot(),
@@ -37,6 +37,11 @@ export default async function HomePage() {
   // episode's fields into the payload twice, growing without bound.
   const homeQueue = featured ? [featured, ...indexed] : []
 
+  // Keep the full comparison series on /markets only.
+  const snapshot = {
+    ...market,
+    quotes: market.quotes.map(q => ({ ...q, dailyHistory: undefined, history: q.history.slice(-90) })),
+  }
   const indices = snapshot.quotes.filter((q) => q.sector === 'Index')
   const movers = snapshot.quotes
     .filter((q) => q.sector !== 'Index')

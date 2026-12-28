@@ -11,7 +11,7 @@ const LEGACY_KEY = 'stocks:cache:v2'
 const LAST_GOOD_KEY = 'stocks:last-good:v3'
 /** See the note on NEWS_TTL_SECONDS — the TTL has to outlive the cron gap. */
 const STOCK_TTL = 172_800
-const HISTORY_POINTS = 260
+const HISTORY_POINTS = 1300
 
 interface Tracked {
   symbol: string
@@ -92,7 +92,7 @@ async function fetchHistory(symbol: string): Promise<DailyClose[]> {
     const url = new URL('https://stooq.com/q/d/l/')
     url.searchParams.set('s', `${symbol.toLowerCase()}.us`)
     url.searchParams.set('i', 'd')
-    url.searchParams.set('d1', stooqDate(400))
+    url.searchParams.set('d1', stooqDate(1900))
     url.searchParams.set('d2', stooqDate(0))
     if (process.env.STOOQ_API_KEY) url.searchParams.set('apikey', process.env.STOOQ_API_KEY)
     const res = await fetchWithTimeout(url.toString())
@@ -172,7 +172,7 @@ function buildQuote(
     changePercent,
     previousClose,
     // Daily closes must remain daily closes; never append an intraday quote.
-    history: history.map(point => point.close),
+    history: history.slice(-90).map(point => point.close),
     dailyHistory: history,
     historyFetchedAt: history.length >= 2 ? Date.now() : undefined,
     marketState: state,

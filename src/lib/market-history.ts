@@ -24,7 +24,8 @@ export function parseHistoryCsv(csv: string): DailyClose[] {
   }))
 }
 
-export type HistoryRange = '1M' | '3M' | 'ALL'
+const days = { '1W': 7, '1M': 30, '3M': 90, '1Y': 365, '5Y': 1826 }
+export type HistoryRange = keyof typeof days | '1D' | 'ALL'
 
 /** All series use the same observed trading dates and baseline. No gap filling. */
 export function compareHistory(quotes: StockQuote[], range: HistoryRange) {
@@ -34,9 +35,10 @@ export function compareHistory(quotes: StockQuote[], range: HistoryRange) {
   if (!usable.length) return { dates: [] as string[], series: [], missing }
   const maps = usable.map(item => new Map(item.points.map(point => [point.date, point.close])))
   let dates = usable[0].points.map(point => point.date).filter(date => maps.every(map => map.has(date)))
-  if (range !== 'ALL' && dates.length) {
+  if (range === '1D') dates = dates.slice(-2)
+  else if (range !== 'ALL' && dates.length) {
     const end = Date.parse(`${dates[dates.length - 1]}T00:00:00Z`)
-    const cutoff = new Date(end - (range === '1M' ? 30 : 90) * 86_400_000).toISOString().slice(0, 10)
+    const cutoff = new Date(end - days[range] * 86_400_000).toISOString().slice(0, 10)
     dates = dates.filter(date => date >= cutoff)
   }
   if (dates.length < 2) return { dates, series: [], missing }
@@ -53,5 +55,5 @@ export function retainMarketData(fresh: StockQuote | null, previous?: StockQuote
   if (!fresh) return previous ?? null
   if ((fresh.dailyHistory?.length ?? 0) >= 2 || (previous?.dailyHistory?.length ?? 0) < 2) return fresh
   return { ...fresh, dailyHistory: previous!.dailyHistory,
-    history: previous!.dailyHistory!.map(point => point.close), historyFetchedAt: previous!.historyFetchedAt }
+    history: previous!.dailyHistory!.slice(-90).map(point => point.close), historyFetchedAt: previous!.historyFetchedAt }
 }

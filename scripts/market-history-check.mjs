@@ -59,3 +59,28 @@ cache.delete('stocks:cache:v3')
 assert.equal((await server.getMarketSnapshot()).quotes.length, 16, 'Last-good data survives primary cache expiry')
 assert(!warnings.some(message => message.includes('test-key') || message.includes('test-token')))
 console.log('Market refresh: independent feeds, provider timestamps, outage fallback and cache expiry passed.')
+
+assert.equal(compareHistory([a], '1D').dates.join(','), '2026-09-02,2026-09-03')
+assert.equal(compareHistory([a,b], '1D').dates.join(','), '2026-09-01,2026-09-03')
+assert.equal(compareHistory([a], '1W').dates.length, 3)
+const multiYear = { symbol: 'D', dailyHistory: ['2018','2023','2025','2026'].map(year => ({date:year+'-03-10',close:20})) }
+assert.equal(compareHistory([multiYear], '1Y').dates.length, 2)
+assert.equal(compareHistory([multiYear], '5Y').dates.length, 3)
+const meter = {}
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/observatory.ts', 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+}).outputText, { exports: meter })
+const stats = meter.summarizeTech([{sector:'Index',changePercent:50}, {sector:'Tech',changePercent:4},
+  {sector:'Tech',changePercent:-2}, {sector:'Other',changePercent:0}])
+assert.equal(stats.sectors[0].mean, 1)
+assert.deepEqual([stats.up,stats.down,stats.flat],[1,1,1])
+const stamp = Date.parse('2026-09-03')
+const ref = meter.readReference(JSON.stringify({
+  A:{cap:500,asOf:'2026-08-31',earnings:'2026-10-01T17:00Z'},
+  B:{cap:-1,earnings:'2026-02-30T18:00Z'},
+  C:{cap:400,asOf:'2026-10-01',earnings:'2026-09-01T17:00Z'}
+}),stamp)
+assert.equal(ref.A.cap,500)
+assert.equal(ref.A.earnings,Date.parse('2026-10-01T17:00Z'))
+assert.equal(Object.keys(ref.B).length + Object.keys(ref.C).length,0)
+console.log('Observatory: history windows, breadth, sector means and optional reference data passed.')
