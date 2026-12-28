@@ -151,7 +151,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const play = useCallback(
     (episode: Episode, nextQueue?: Episode[]) => {
-      if (nextQueue) setQueue(nextQueue)
+      if (!episode.audioUrl.trim()) return
+      if (nextQueue) setQueue(nextQueue.filter(item => item.audioUrl.trim()))
 
       const audio = audioRef.current
       const isSame = currentEpisode?.id === episode.id

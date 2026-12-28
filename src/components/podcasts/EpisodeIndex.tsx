@@ -45,7 +45,7 @@ function Row({
       </span>
 
       <span className="min-w-0">
-        <span className="block truncate text-[15px] font-medium text-paper">{episode.title}</span>
+        <span className="line-clamp-2 break-words text-[15px] md:line-clamp-1 font-medium text-paper">{episode.title}</span>
         {/* The description fills what was a wide empty middle, and stops the
             index conveying less per item than the cards it replaced. It reads
             at every width — a phone row with only a title is thinner than the
@@ -67,6 +67,7 @@ function Row({
             </>
           )}
         </span>
+        <TranscriptLink episode={episode} className="inline-flex min-h-10 items-center md:hidden" />
       </span>
 
       {/* Right-aligned meta gives the row a second edge to land on, instead of
@@ -92,7 +93,7 @@ function Row({
             <span className="num shrink-0 text-[11px] text-paper-3">No audio</span>
           </>
         )}
-        {episode.transcriptUrl && <TranscriptLink episode={episode} className="shrink-0" />}
+        <TranscriptLink episode={episode} className="shrink-0" />
       </span>
 
       <PlayButton episode={episode} queue={queue} size="sm" />

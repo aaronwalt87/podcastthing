@@ -29,7 +29,7 @@ export default function TechObservatory({ quotes, now }: { quotes: StockQuote[];
   const [cursor, setCursor] = useState<string | null>(null)
   const quote = equities.find(q => q.symbol === focused)
   const sectors = Array.from(new Set(equities.map(q => q.sector)))
-  const compared = useMemo(() => [...selected.map(symbol => quotes.find(q => q.symbol === symbol)!),
+  const compared = useMemo(() => [...selected.map(symbol => quotes.find(q => q.symbol === symbol)).filter((q): q is StockQuote => !!q),
     ...(benchmark ? quotes.filter(q => q.symbol === 'QQQ') : [])], [quotes, selected, benchmark])
   const comparison = useMemo(() => compareHistory(compared, range), [compared, range])
   const { dates, series, missing } = comparison
@@ -81,7 +81,7 @@ export default function TechObservatory({ quotes, now }: { quotes: StockQuote[];
             <h3>{quote.symbol}<span>{quote.name}</span></h3>
             <p className={styles.price}>${num(quote.price)}</p>
             <p className={quote.changePercent >= 0 ? styles.positive : styles.negative}>{pct(quote.changePercent)} <span className={styles.muted}>vs previous close</span></p>
-            <dl><div><dt>Previous close</dt><dd>${num(quote.previousClose)}</dd></div><div><dt>Source</dt><dd>{quote.source === 'finnhub' ? 'Finnhub quote' : 'Stooq daily close'}</dd></div><div><dt>Quote date</dt><dd>{quoteTime(quote.updatedAt, quote.source === 'stooq')}</dd></div><div><dt>Daily history</dt><dd>{quote.dailyHistory?.length ? `${quote.dailyHistory.length} closes · through ${quote.dailyHistory.at(-1)!.date}` : 'Unavailable'}</dd></div></dl>
+            <dl><div><dt>Previous close</dt><dd>${num(quote.previousClose)}</dd></div><div><dt>Source</dt><dd>{quote.source === 'finazon' ? 'Finazon · IEX' : quote.source === 'finnhub' ? 'Finnhub quote' : 'Stooq daily close'}</dd></div><div><dt>Quote date</dt><dd>{quoteTime(quote.updatedAt, quote.source === 'stooq')}</dd></div><div><dt>Daily history</dt><dd>{quote.dailyHistory?.length ? `${quote.dailyHistory.length} closes · through ${quote.dailyHistory.at(-1)!.date}` : 'Unavailable'}</dd></div></dl>
             <button type="button" className="btn btn-primary" disabled={!selectedQuote && selected.length >= 3} onClick={() => toggle(quote.symbol)}>{selectedQuote ? 'Remove from comparison' : 'Add to comparison'}</button>
             <p className={styles.note}>{!selectedQuote && selected.length >= 3 ? 'Remove a selected stock below to make room.' : 'Compare up to 3 stocks alongside QQQ.'}</p>
           </> : <p>No technology quotes are available yet.</p>}

@@ -162,3 +162,31 @@ production never substitutes generated prices.
 
 Run `node scripts/market-history-check.mjs` for parsing, comparison and outage
 retention checks, alongside lint, build and the theme check.
+
+## AW–01 public snapshot feed
+
+The homepage and Markets route support optional Finazon US Equities Basic snapshots.
+The adapter is off by default. No credentials are needed to develop with the sample dashboard.
+
+1. Confirm the subscription permits anonymous public display on aaronjwalters.com,
+   including caching, applicable attribution and the required snapshot rate.
+   Check existing provider rights separately. Do not use personal-only keys for public display.
+2. Configure Upstash and set server-only `FINAZON_API_KEY` and
+   `FINAZON_SNAPSHOT_RPM` to the purchased snapshot requests per minute.
+   The default rotates two symbols each minute. A 16-symbol board takes about
+   eight minutes per pass at that rate. Set 16 only with capacity for 16 snapshot
+   requests per minute. Requests are sent as one parallel batch.
+3. Enable `FINAZON_PUBLIC_DISPLAY=true` only after approval. Check the source
+   and provider time on /markets during a regular US trading session.
+   Removing the flag and redeploying immediately bypasses this feed and its cache.
+4. Set `NEXT_PUBLIC_SITE_URL=https://aaronjwalters.com` if overriding the default.
+
+Visible tabs request a server refresh every 61 seconds. A shared 60-second Redis
+lock caps upstream calls across visitors. The first visitor after an idle period
+triggers the next batch. The weekday regular-hours clock does not account for
+exchange holidays or early closes. A quote may be older than its fetch time.
+Finazon is a partial-market feed. Daily comparisons still use dated Stooq closes.
+The scheduled cache, legacy Finnhub integration and their credentials are independent.
+
+Run `node scripts/quote-feed-check.mjs` and `node scripts/market-history-check.mjs`
+to test with mock responses. Never put keys in browser variables or commit them.

@@ -17,6 +17,7 @@ const COLUMNS: { key: SortKey; label: string; align: 'left' | 'right'; hideBelow
 ]
 
 const SOURCE_LABEL: Record<StockQuote['source'], string> = {
+  finazon: 'Finazon · IEX',
   finnhub: 'Finnhub quotes',
   stooq: 'end-of-day closes',
 }
@@ -118,7 +119,7 @@ export default function MarketTable({ quotes }: { quotes: StockQuote[] }) {
                 className="border-b border-hair transition-colors last:border-0 hover:bg-ink-850"
               >
                 <th scope="row" className="px-4 py-3 text-left font-normal">
-                  <span className="num text-[13px] font-medium text-paper">{q.symbol}</span><span className="mt-1 block text-[10px] text-paper-3">{quoteTime(q.updatedAt, q.source === 'stooq')}</span>
+                  <span className="num text-[13px] font-medium text-paper">{q.symbol}</span><span className="mt-1 block text-[10px] text-paper-3">{SOURCE_LABEL[q.source]} · {quoteTime(q.updatedAt, q.source === 'stooq')}</span>
                   <span className="ml-2 hidden text-xs text-paper-2 lg:inline">{q.name}</span>
                 </th>
                 <td className="hidden px-4 py-3 text-xs text-paper-2 md:table-cell">{q.sector}</td>

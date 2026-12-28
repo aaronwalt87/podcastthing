@@ -23,7 +23,7 @@ const mono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
 })
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aaronwalters.dev'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aaronjwalters.com'
 
 const DESCRIPTION =
   `Technology news, market updates, and a curated podcast archive. Collected by ${profile.name}.`
